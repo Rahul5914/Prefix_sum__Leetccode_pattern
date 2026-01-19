@@ -1,0 +1,172 @@
+🎤 Scripted Interview Line (say this verbatim first)
+
+“The brute-force approach is to compute the sum for every query by looping from left to right, which takes O(n) per query. Since there can be many queries, we can optimize this by preprocessing prefix sums so that each query can be answered in O(1) time.”
+
+🧠 Problem Intuition (Very Simple)
+
+We are given an array that never changes
+
+We will be asked many range sum queries
+
+Recomputing the sum every time is wasteful
+
+So we precompute cumulative sums once and reuse them
+
+👉 This is a Prefix Sum problem.
+
+1️⃣ Brute Force Approach (Baseline)
+Idea
+
+For each query [left, right], loop from left to right and add elements.
+
+Complexity
+
+Time per query: O(n)
+
+Space: O(1)
+
+❌ Too slow when queries are large.
+
+2️⃣ Optimized Approach — Prefix Sum (Main Solution)
+🔑 Key Observation
+
+If we know:
+
+sum of elements from index 0 to i
+
+then sum from left to right is:
+
+prefix[right] - prefix[left - 1]
+
+
+(if left == 0, answer is just prefix[right])
+
+📦 Data Structure Used
+
+An array prefixSum[]
+
+prefixSum[i] = sum of elements from index 0 to i
+
+✅ C++ Code (with INLINE DRY RUN inside comments)
+class NumArray {
+public:
+    vector<int> prefixSum;
+
+    NumArray(vector<int>& nums) {
+        int n = nums.size();
+        prefixSum.resize(n);
+
+        // prefixSum[0] = nums[0]
+        prefixSum[0] = nums[0];
+
+        // Build prefix sum array
+        for (int i = 1; i < n; i++) {
+            prefixSum[i] = prefixSum[i - 1] + nums[i];
+
+            /*
+            Example dry run:
+            nums = [1, 2, 3, 4]
+
+            i = 1:
+            prefixSum[1] = prefixSum[0] + nums[1]
+                         = 1 + 2 = 3
+
+            i = 2:
+            prefixSum[2] = 3 + 3 = 6
+
+            i = 3:
+            prefixSum[3] = 6 + 4 = 10
+
+            Final prefixSum = [1, 3, 6, 10]
+            */
+        }
+    }
+
+    int sumRange(int left, int right) {
+        if (left == 0) {
+            return prefixSum[right];
+        }
+
+        return prefixSum[right] - prefixSum[left - 1];
+
+        /*
+        Example dry run:
+        prefixSum = [1, 3, 6, 10]
+        Query: sumRange(1, 3)
+
+        = prefixSum[3] - prefixSum[0]
+        = 10 - 1
+        = 9
+        */
+    }
+};
+
+📝 Dry Run Explained OUTSIDE the Code (Descriptive, No Table)
+
+Assume the input array is [1, 2, 3, 4].
+
+While constructing the object:
+
+At index 0, prefix sum is 1
+
+At index 1, we add 2 → cumulative sum becomes 3
+
+At index 2, we add 3 → cumulative sum becomes 6
+
+At index 3, we add 4 → cumulative sum becomes 10
+
+So the prefix sum array becomes [1, 3, 6, 10].
+
+Now suppose the query is sumRange(1, 3):
+
+We want the sum of elements from index 1 to 3
+
+That is equal to total sum till index 3 minus sum till index 0
+
+Which is 10 - 1 = 9
+
+This gives the answer in constant time.
+
+⏱️ Time & Space Complexity
+Operation	Complexity
+Constructor	O(n)
+Each Query	O(1)
+Extra Space	O(n)
+🧩 Pattern Recognition (IMPORTANT for Interviews)
+
+✔️ Use Prefix Sum when:
+
+Array is immutable
+
+Multiple range sum queries
+
+No updates involved
+
+📌 Famous problems with same pattern:
+
+304. Range Sum Query 2D – Immutable
+
+Subarray Sum Equals K
+
+Find Pivot Index
+
+Running Sum of 1D Array
+
+🔁 Follow-up Interview Questions & Variants
+
+What if the array was mutable?
+→ Use Segment Tree or Fenwick Tree
+(LeetCode 307)
+
+Why can’t we use sliding window here?
+→ Because queries are arbitrary, not sequential
+
+Can we do it without extra space?
+→ No, because we need fast repeated queries
+
+What happens if left > right?
+→ Invalid query (usually guaranteed not to happen)
+
+🧠 One-Line Memory Trick
+
+“Immutable array + many range queries = Prefix Sum”
